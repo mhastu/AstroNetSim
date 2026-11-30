@@ -99,15 +99,31 @@ def points_inside_ellipsoid(points, center, radii, rotation, tolerance: float = 
     return values < (1.0 + tolerance)
 
 
-def create_contour(radius, point_count=20, line_width=0.25):
-    """Create a contour from a radius at origin 0.
+def create_contour(radius: float, point_count: int = 20, line_width: float = 0.25):
+    """Create a circular soma contour centered at the origin.
 
-    Note: The contour is created in the xy plan.
-
-    within the corpus of ASC files, the mean is 0.21 for the diameter.
-    this diameter is used for displaying the width of the contour line in
-    Neurolucida, and 0.25 seems to be a nice display value
+    Parameters
+    ----------
+    radius : float
+        Radius of the circular contour in µm.
+    point_count : int
+        Number of equally spaced contour points.
+    line_width : float
+        Diameter of the contour line in µm, used for visualization.
+    
+    Returns
+    -------
+    points : np.ndarray
+        Contour coordinates in the XY plane, shape (point_count, 3).
+    diameters : np.ndarray
+        Contour line diameters, shape (point_count,).
     """
+    if not np.isfinite(radius) or radius <= 0:
+        raise ValueError(f"Invalid radius: {radius}. Must be a positive finite number.")
+    
+    if point_count < 3:
+        raise ValueError(f"Invalid point_count: {point_count}. Must be at least 3.")
+
     points = np.zeros((point_count, 3))
     phase = 2 * np.pi / point_count * np.arange(point_count)
     points[:, 0] = radius * np.sin(phase)

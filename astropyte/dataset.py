@@ -181,8 +181,11 @@ def build_morphology_from_matlab_data(
     # ------------------------------------------------------------------
     morpho = MutableMorphology()
 
-    # create soma as a contour
-    soma_points, soma_diameters = create_contour(radius=5)  # inherited from AstrocyteHeterogeneity (Softcode)
+    # Approximate the soma as a sphere with the maximu measured
+    # process diameter, following Freund et al. (2024).
+    # HDF5 stores the sphere as its equatorial circular contour.
+    soma_radius = diameter_values.max() / 2
+    soma_points, soma_diameters = create_contour(radius=soma_radius)  # inherited from AstrocyteHeterogeneity (Softcode)
     soma_center = nodes[soma_index]
     morpho.soma.points = soma_points + soma_center
     morpho.soma.diameters = soma_diameters
